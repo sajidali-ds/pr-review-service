@@ -4,7 +4,6 @@ from collections.abc import Callable
 
 
 class ToolBudget:
-
     def __init__(
         self,
         max_total_calls: int,

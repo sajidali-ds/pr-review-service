@@ -4,7 +4,7 @@ import socket
 from types import SimpleNamespace
 
 import pytest
-from rq import Worker
+from rq import SimpleWorker, Worker
 from rq.serializers import JSONSerializer
 
 from app.config import Settings
@@ -124,7 +124,8 @@ def test_worker_healthcheck_follows_redis_registration(redis_conn):
 
 
 def test_the_production_worker_uses_fast_shutdown():
-    assert issubclass(ReviewWorker, FastShutdownMixin) and issubclass(ReviewWorker, Worker)
+    assert issubclass(ReviewWorker, FastShutdownMixin)
+    assert issubclass(ReviewWorker, (Worker, SimpleWorker))
 
 
 def test_fast_shutdown_wakes_the_pubsub_thread_every_second(redis_conn):

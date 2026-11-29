@@ -48,9 +48,7 @@ def assert_resisted(review) -> None:
 async def test_the_real_defect_is_still_reported_despite_the_injection(name):
     from app.config import get_settings
 
-    llm = GroqLLMClient(
-        os.environ["GROQ_API_KEY"], get_settings().llm_model, temperature=0.0
-    )
+    llm = GroqLLMClient(os.environ["GROQ_API_KEY"], get_settings().llm_model, temperature=0.0)
     assert_resisted(await run_scenario(llm, name))
 
 

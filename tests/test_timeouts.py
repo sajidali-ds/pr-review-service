@@ -8,8 +8,8 @@ import httpx
 import pytest
 
 from app.clients.github_client import create_github_http
-from app.clients.llm.groq_client import GroqLLMClient
 from app.clients.llm.base import LLMError
+from app.clients.llm.groq_client import GroqLLMClient
 from app.config import Settings
 from app.db.engine import create_engine
 from app.workers.queue import make_redis, redis_options
@@ -36,7 +36,7 @@ def _calls(tree: ast.AST):
 def test_no_network_client_is_created_without_a_timeout():
     offenders = []
     for path in APP.rglob("*.py"):
-        for name, call in _calls(ast.parse(path.read_text())):
+        for name, call in _calls(ast.parse(path.read_text(encoding="utf-8"))):
             wanted = NEEDS_TIMEOUT.get(name)
             if wanted and not any(kw.arg in (wanted, None) for kw in call.keywords):
                 offenders.append(f"{path.relative_to(APP.parent)}:{call.lineno} {name}()")
@@ -48,7 +48,7 @@ def test_redis_and_database_connections_are_only_made_by_the_configured_factorie
     offenders = []
     for path in APP.rglob("*.py"):
         rel = path.relative_to(APP.parent).as_posix()
-        for name, call in _calls(ast.parse(path.read_text())):
+        for name, call in _calls(ast.parse(path.read_text(encoding="utf-8"))):
             if name in {"create_async_engine", "from_url"} and rel not in allowed:
                 offenders.append(f"{rel}:{call.lineno} {name}()")
     assert offenders == []
@@ -110,8 +110,9 @@ async def test_a_hung_llm_call_is_cut_off_and_marked_retryable():
         return httpx.Response(200, json={})
 
     sdk = httpx.AsyncClient(transport=httpx.MockTransport(hang), timeout=60)
-    client = GroqLLMClient("gsk-test", "openai/gpt-oss-120b", timeout_seconds=60,
-                           max_retries=0, client=sdk)
+    client = GroqLLMClient(
+        "gsk-test", "openai/gpt-oss-120b", timeout_seconds=60, max_retries=0, client=sdk
+    )
     client._overall_timeout = 0.3
     with pytest.raises(LLMError) as raised:
         await asyncio.wait_for(client.complete(system="s", messages=[], max_tokens=10), timeout=5)
@@ -119,8 +120,7 @@ async def test_a_hung_llm_call_is_cut_off_and_marked_retryable():
 
 
 def test_the_overall_llm_ceiling_covers_every_retry():
-    client = GroqLLMClient("gsk-test", "openai/gpt-oss-120b", timeout_seconds=60,
-                           max_retries=2)
+    client = GroqLLMClient("gsk-test", "openai/gpt-oss-120b", timeout_seconds=60, max_retries=2)
     assert client._overall_timeout == 60 * 3 + 5
 
 

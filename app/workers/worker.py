@@ -1,4 +1,3 @@
-
 import sys
 
 from rq import SimpleWorker, Worker
@@ -31,9 +30,7 @@ class FastShutdownMixin:
             self.pubsub_channel_name,
         )
         self.pubsub = self.connection.pubsub()
-        self.pubsub.subscribe(
-            **{self.pubsub_channel_name: self.handle_payload}
-        )
+        self.pubsub.subscribe(**{self.pubsub_channel_name: self.handle_payload})
         self.pubsub_thread = self.pubsub.run_in_thread(
             sleep_time=1,
             daemon=True,

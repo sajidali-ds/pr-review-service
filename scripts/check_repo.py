@@ -61,7 +61,6 @@ def files(root: Path):
             yield path
 
 
-
 def _git_state(root: Path, rel: str) -> tuple[bool, bool]:
     """Return (tracked, ignored) for a path when root is inside a Git worktree.
 
@@ -121,6 +120,7 @@ def _is_ignored_untracked(root: Path, rel: str) -> bool:
     if ignored:
         return True
     return _ignored_by_root_gitignore(root, rel)
+
 
 def check(root: Path) -> list[str]:
     problems: list[str] = []

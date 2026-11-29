@@ -6,6 +6,7 @@ import structlog
 from structlog.typing import EventDict, Processor, WrappedLogger
 
 from app.services.redact import REDACTED, scrub
+
 _SECRET_KEY = re.compile(
     r"(?i)(secret|passw(or)?d|api[_-]?key|private[_-]?key|authorization|(^|[_-])token$)"
 )

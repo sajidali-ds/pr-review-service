@@ -486,7 +486,8 @@ async def run_experiment(
         dataset_hash=dataset_hash,
         environment={
             "python": platform.python_version(),
-            "httpx": pkg_version("httpx"), "llm_provider": "groq",
+            "httpx": pkg_version("httpx"),
+            "llm_provider": "groq",
             "git_commit": _git_commit(),
         },
         models_reported=models,

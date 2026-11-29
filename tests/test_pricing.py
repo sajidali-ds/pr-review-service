@@ -56,11 +56,17 @@ def test_every_default_model_has_a_price_in_both_directions():
 
 
 def test_long_prompt_tier_is_decided_per_call_not_per_review():
-    book = PriceBook({"m": ModelPrice(
-        input_per_mtok=D("0.10"), output_per_mtok=D("0.50"),
-        long_prompt_threshold=100_000, long_input_per_mtok=D("0.50"),
-        long_output_per_mtok=D("2.50"),
-    )})
+    book = PriceBook(
+        {
+            "m": ModelPrice(
+                input_per_mtok=D("0.10"),
+                output_per_mtok=D("0.50"),
+                long_prompt_threshold=100_000,
+                long_input_per_mtok=D("0.50"),
+                long_output_per_mtok=D("2.50"),
+            )
+        }
+    )
     at_limit = book.cost("m", 100_000, 1_000)
     over = book.cost("m", 100_001, 1_000)
     assert at_limit == D("0.0105")

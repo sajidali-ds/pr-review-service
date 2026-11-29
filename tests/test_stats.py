@@ -164,7 +164,7 @@ def test_unpriced_reviews_are_flagged_and_left_out_of_the_money_totals(client):
     v1 = by_version(stats(client))["v1"]
     assert v1["unpriced_reviews"] == 1
     assert v1["cost_usd"] == 0.2 and v1["avg_cost_usd"] == 0.2  # the unknown one is not a $0
-    assert v1["models"] == ["openai/gpt-oss-120b", "mystery-model"]
+    assert v1["models"] == ["mystery-model", "openai/gpt-oss-120b"]
     assert (v1["input_tokens"], v1["reviews"]) == (2000, 2)  # but its tokens still count
 
 

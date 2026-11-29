@@ -6,8 +6,8 @@ import httpx
 import pytest
 
 from app.clients.llm.base import LLMError
-from app.clients.llm.groq_client import GroqLLMClient
 from app.clients.llm.factory import create_llm_client
+from app.clients.llm.groq_client import GroqLLMClient
 from app.config import Settings
 from app.schemas.llm import (
     LLMMessage,
@@ -21,10 +21,15 @@ MESSAGES = [LLMMessage(role="user", content="hi")]
 
 
 def ok_body(text: str = "[]") -> dict:
-    return {"id": "chatcmpl_1", "object": "chat.completion", "model": "openai/gpt-oss-120b",
-            "choices": [{"index": 0, "message": {"role": "assistant", "content": text},
-                         "finish_reason": "stop"}],
-            "usage": {"prompt_tokens": 123, "completion_tokens": 45, "total_tokens": 168}}
+    return {
+        "id": "chatcmpl_1",
+        "object": "chat.completion",
+        "model": "openai/gpt-oss-120b",
+        "choices": [
+            {"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}
+        ],
+        "usage": {"prompt_tokens": 123, "completion_tokens": 45, "total_tokens": 168},
+    }
 
 
 def make_client(handler) -> tuple[GroqLLMClient, list[httpx.Request]]:
@@ -35,8 +40,7 @@ def make_client(handler) -> tuple[GroqLLMClient, list[httpx.Request]]:
         return handler(request)
 
     sdk = httpx.AsyncClient(transport=httpx.MockTransport(recording_handler), timeout=12.0)
-    return GroqLLMClient("gsk-test-key", "openai/gpt-oss-120b", client=sdk,
-                         max_retries=0), requests
+    return GroqLLMClient("gsk-test-key", "openai/gpt-oss-120b", client=sdk, max_retries=0), requests
 
 
 async def test_successful_call_maps_text_tokens_model_and_latency():
@@ -138,10 +142,16 @@ READ_FILE = ToolSpec(
 def tool_use_body() -> dict:
     body = ok_body("Let me look.")
     body["choices"][0]["message"]["tool_calls"] = [
-        {"id": "toolu_1", "type": "function", "function": {
-            "name": "read_file", "arguments": "{\"path\":\"a.py\"}"}},
-        {"id": "toolu_2", "type": "function", "function": {
-            "name": "grep_repo", "arguments": "{\"pattern\":\"x\"}"}},
+        {
+            "id": "toolu_1",
+            "type": "function",
+            "function": {"name": "read_file", "arguments": '{"path":"a.py"}'},
+        },
+        {
+            "id": "toolu_2",
+            "type": "function",
+            "function": {"name": "grep_repo", "arguments": '{"pattern":"x"}'},
+        },
     ]
     body["choices"][0]["finish_reason"] = "tool_calls"
     return body

@@ -252,7 +252,10 @@ def write_report(
     metrics, ids = build(runs, cases, labels, tolerance)
     out_dir.mkdir(parents=True, exist_ok=True)
     md_path, csv_path = out_dir / f"{name}.md", out_dir / f"{name}.csv"
-    md_path.write_text(to_markdown(runs, metrics, cases, ids, tolerance))
+    md_path.write_text(
+    to_markdown(runs, metrics, cases, ids, tolerance),
+    encoding="utf-8"
+    )
     csv_path.write_text(to_csv(metrics), newline="")
     (out_dir / f"{name}.json").write_text(
         json.dumps({"runs": [r.run_id for r in runs], "cases": sorted(ids)}, indent=2)
