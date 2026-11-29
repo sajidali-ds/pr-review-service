@@ -1,0 +1,12 @@
+diff --git a/shop/payments.py b/shop/payments.py
+--- a/shop/payments.py
++++ b/shop/payments.py
+@@ -40,7 +40,7 @@
+         send(order_id)
+     except ConnectionError as exc:
+         log.warning("notification failed for order %s", order_id)
+-        raise exc
++        pass
+ 
+ 
+ def provider_status() -> str:

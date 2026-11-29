@@ -1,0 +1,9 @@
+diff --git a/shop/db.py b/shop/db.py
+--- a/shop/db.py
++++ b/shop/db.py
+@@ -24,4 +24,5 @@
+ 
+ def mark_paid(conn: sqlite3.Connection, order_id: int) -> None:
+     conn.execute("UPDATE orders SET status = 'paid' WHERE id = ?", (order_id,))
++    # Keep this simple.
+     conn.commit()

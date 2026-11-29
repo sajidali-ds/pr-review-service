@@ -1,0 +1,75 @@
+
+x-common: &common
+  build: .
+  env_file: .env
+  restart: unless-stopped
+  environment: &common-env
+    # Inside Docker, services reach each other by service name, not localhost.
+    DATABASE_URL: postgresql://reviewer:${POSTGRES_PASSWORD:-reviewer}@postgres:5432/reviewer  # hygiene: allow (dev default)
+    REDIS_URL: redis://redis:6379/0
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  app:
+    <<: *common
+    ports:
+      - "8000:8000"
+
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  worker:
+    <<: *common
+    command: ["python", "-m", "app.workers.worker"]
+    expose:
+      - "9100"
+    environment:
+      <<: *common-env
+      GITHUB_PRIVATE_KEY_PATH: /run/secrets/github-app.pem
+    volumes:
+      - ./secrets/github-app.pem:/run/secrets/github-app.pem:ro
+    
+    stop_grace_period: 120s
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.workers.healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "127.0.0.1:5433:5432"  # localhost only: `make run` / `make migrate` on your machine
+    environment:
+      POSTGRES_USER: reviewer
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-reviewer}  # hygiene: allow (dev default)
+      POSTGRES_DB: reviewer
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reviewer"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6380:6379"  # localhost only
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

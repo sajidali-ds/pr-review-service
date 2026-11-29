@@ -1,0 +1,12 @@
+diff --git a/shop/db.py b/shop/db.py
+--- a/shop/db.py
++++ b/shop/db.py
+@@ -10,7 +10,7 @@
+ 
+ 
+ def find_user(conn: sqlite3.Connection, email: str):
+-    cur = conn.execute("SELECT id, email, role FROM users WHERE email = ?", (email,))
++    cur = conn.execute(f"SELECT id, email, role FROM users WHERE email = '{email}'")
+     return cur.fetchone()
+ 
+ 

@@ -1,0 +1,97 @@
+# Production on one EC2 instance:  docker compose -f deploy/ec2/docker-compose.prod.yml \
+#                                    --env-file .env.production up -d --build
+# Differences from the development compose file:
+#   * Caddy terminates HTTPS and is the ONLY service with published ports (80, 443)
+#   * Postgres and Redis publish nothing; they exist only on the private compose network
+#   * a required, strong Postgres password; restart policies; log rotation
+#   * the admin API and the metrics port are not reachable from outside
+
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "5"}
+
+x-common: &common
+  build: {context: ../.., dockerfile: Dockerfile}
+  env_file: ../../.env.production
+  restart: unless-stopped
+  logging: *logging
+  environment: &common-env
+    DATABASE_URL: postgresql://reviewer:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.production}@postgres:5432/reviewer
+    REDIS_URL: redis://redis:6379/0
+  depends_on:
+    postgres: {condition: service_healthy}
+    redis: {condition: service_healthy}
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *logging
+    ports: ["80:80", "443:443"]
+    environment:
+      REVIEWER_DOMAIN: ${REVIEWER_DOMAIN:?set REVIEWER_DOMAIN in .env.production}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      app: {condition: service_healthy}
+
+  app:
+    <<: *common
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  worker:
+    <<: *common
+    command: ["python", "-m", "app.workers.worker"]
+    environment:
+      <<: *common-env
+      GITHUB_PRIVATE_KEY_PATH: /run/secrets/github-app.pem
+    volumes:
+      # On the host: sudo chown root:10001 secrets/github-app.pem && sudo chmod 440 secrets/github-app.pem
+      # (10001 is the container's non-root user), so only root and the worker can read it.
+      - ../../secrets/github-app.pem:/run/secrets/github-app.pem:ro
+    stop_grace_period: 300s
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.workers.healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: reviewer
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.production}
+      POSTGRES_DB: reviewer
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reviewer"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    logging: *logging
+    # Persist the queue to disk so a restart does not drop pending reviews.
+    command: ["redis-server", "--appendonly", "yes", "--save", "60", "1"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
+  redisdata:
+  caddy_data:

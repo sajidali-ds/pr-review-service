@@ -1,0 +1,11 @@
+diff --git a/shop/auth.py b/shop/auth.py
+--- a/shop/auth.py
++++ b/shop/auth.py
+@@ -30,6 +30,7 @@
+ 
+ 
+ def can_view_order(user, order) -> bool:
++    """Can view order."""
+     if user is None:
+         return False
+     return user["role"] == "admin" or order["user_id"] == user["id"]

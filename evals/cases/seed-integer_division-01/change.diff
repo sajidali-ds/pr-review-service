@@ -1,0 +1,12 @@
+diff --git a/shop/pricing.py b/shop/pricing.py
+--- a/shop/pricing.py
++++ b/shop/pricing.py
+@@ -16,7 +16,7 @@
+ def average_basket(totals: list[float]) -> float:
+     if not totals:
+         return 0.0
+-    return round(sum(totals) / len(totals), 2)
++    return round(sum(totals) // len(totals), 2)
+ 
+ 
+ def bulk_prices(prices: list[float]) -> list[float]:

@@ -1,0 +1,20 @@
+# Caddy obtains and renews the TLS certificate by itself (Let's Encrypt) for the domain below.
+# Set REVIEWER_DOMAIN in .env.production, e.g. reviewer.example.com, and point its DNS A record
+# at the instance's Elastic IP BEFORE the first start (certificate issuance needs it).
+{$REVIEWER_DOMAIN} {
+	# Only the webhook and the health checks are public. The admin API is NOT proxied: reach it
+	# through an SSH/SSM tunnel to the app container instead.
+	@public path /webhooks/github /health /ready
+	handle @public {
+		reverse_proxy app:8000
+	}
+	handle {
+		respond "not found" 404
+	}
+
+	# Defence in depth: a webhook payload is small. (The app enforces its own cap as well.)
+	request_body {
+		max_size 2MB
+	}
+	header -Server
+}

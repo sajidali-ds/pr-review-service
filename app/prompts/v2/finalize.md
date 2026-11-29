@@ -1,0 +1,1 @@
+You cannot investigate any further ($reason). Do not call any tools. Reply NOW with ONLY the JSON array of review comments, based on what you have seen so far (or [] if there is nothing worth reporting). No explanations, no markdown fences.

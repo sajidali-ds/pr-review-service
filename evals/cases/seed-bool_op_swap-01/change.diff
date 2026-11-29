@@ -1,0 +1,12 @@
+diff --git a/shop/pricing.py b/shop/pricing.py
+--- a/shop/pricing.py
++++ b/shop/pricing.py
+@@ -8,7 +8,7 @@
+ 
+ 
+ def apply_discount(total: float, percent: float) -> float:
+-    if percent < 0 or percent > 100:
++    if percent < 0 and percent > 100:
+         raise ValueError("percent must be between 0 and 100")
+     return round(total - total * percent / 100, 2)
+ 

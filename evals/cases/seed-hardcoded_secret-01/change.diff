@@ -1,0 +1,12 @@
+diff --git a/shop/auth.py b/shop/auth.py
+--- a/shop/auth.py
++++ b/shop/auth.py
+@@ -6,7 +6,7 @@
+ 
+ 
+ def api_secret() -> str:
+-    secret = os.environ["SHOP_API_SECRET"]
++    secret = "sk_live_51Hf3kExampleDoNotUse"
+     if not secret:
+         raise RuntimeError("SHOP_API_SECRET is empty")
+     return secret

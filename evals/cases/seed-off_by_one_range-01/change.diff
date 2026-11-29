@@ -1,0 +1,12 @@
+diff --git a/shop/pricing.py b/shop/pricing.py
+--- a/shop/pricing.py
++++ b/shop/pricing.py
+@@ -21,7 +21,7 @@
+ 
+ def bulk_prices(prices: list[float]) -> list[float]:
+     result = []
+-    for i in range(len(prices)):
++    for i in range(len(prices) + 1):
+         result.append(round(prices[i] * 0.9, 2))
+     return result
+ 

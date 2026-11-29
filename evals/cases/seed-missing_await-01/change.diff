@@ -1,0 +1,12 @@
+diff --git a/shop/payments.py b/shop/payments.py
+--- a/shop/payments.py
++++ b/shop/payments.py
+@@ -16,7 +16,7 @@
+ 
+ 
+ async def charge(client, account_id: str, amount: float) -> dict:
+-    balance = await fetch_balance(client, account_id)
++    balance = fetch_balance(client, account_id)
+     if balance < amount:
+         raise ValueError("insufficient funds")
+     result = await client.post(f"/accounts/{account_id}/charges", json={"amount": amount})

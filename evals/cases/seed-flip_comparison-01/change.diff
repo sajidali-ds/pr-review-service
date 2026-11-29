@@ -1,0 +1,11 @@
+diff --git a/shop/orders.py b/shop/orders.py
+--- a/shop/orders.py
++++ b/shop/orders.py
+@@ -20,6 +20,6 @@
+ 
+ 
+ def recent_orders(conn, user, limit: int = 10):
+-    if limit <= 0:
++    if limit < 0:
+         return []
+     return db.orders_for_user(conn, user["id"], limit)

@@ -1,0 +1,11 @@
+diff --git a/shop/pricing.py b/shop/pricing.py
+--- a/shop/pricing.py
++++ b/shop/pricing.py
+@@ -4,6 +4,7 @@
+ def line_total(unit_price: float, quantity: int) -> float:
+     if quantity < 1:
+         raise ValueError("quantity must be at least 1")
++    # Keep this simple.
+     return round(unit_price * quantity, 2)
+ 
+ 

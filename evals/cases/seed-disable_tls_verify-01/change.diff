@@ -1,0 +1,11 @@
+diff --git a/shop/payments.py b/shop/payments.py
+--- a/shop/payments.py
++++ b/shop/payments.py
+@@ -44,6 +44,6 @@
+ 
+ 
+ def provider_status() -> str:
+-    response = requests.get(f"{PROVIDER_URL}/status", timeout=5)
++    response = requests.get(f"{PROVIDER_URL}/status", timeout=5, verify=False)
+     response.raise_for_status()
+     return response.json()["status"]

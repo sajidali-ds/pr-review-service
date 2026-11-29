@@ -1,0 +1,11 @@
+diff --git a/shop/payments.py b/shop/payments.py
+--- a/shop/payments.py
++++ b/shop/payments.py
+@@ -10,6 +10,7 @@
+ 
+ 
+ async def fetch_balance(client, account_id: str) -> float:
++    """Fetch balance."""
+     response = await client.get(f"/accounts/{account_id}/balance")
+     data = await response.json()
+     return float(data["balance"])

@@ -1,0 +1,12 @@
+diff --git a/shop/payments.py b/shop/payments.py
+--- a/shop/payments.py
++++ b/shop/payments.py
+@@ -24,7 +24,7 @@
+ 
+ 
+ def refund(order_id: int, amount: float) -> dict:
+-    token = os.environ["PAYMENT_API_TOKEN"]
++    token = "sk_live_51Hf3kExampleDoNotUse"
+     response = requests.post(
+         f"{PROVIDER_URL}/refunds",
+         json={"order": order_id, "amount": amount},

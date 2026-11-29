@@ -1,0 +1,57 @@
+databases:
+  - name: reviewer-db
+    plan: basic-256mb
+    databaseName: reviewer
+    user: reviewer
+
+services:
+  - type: keyvalue
+    name: reviewer-redis
+    plan: starter
+    maxmemoryPolicy: noeviction   # a queue must never silently drop jobs under memory pressure
+    ipAllowList: []
+
+  
+  - type: web
+    name: reviewer-web
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: {name: reviewer-db, property: connectionString}
+      - key: REDIS_URL
+        fromService: {type: keyvalue, name: reviewer-redis, property: connectionString}
+      - key: GITHUB_APP_ID
+        sync: false
+      - key: GITHUB_WEBHOOK_SECRET
+        sync: false
+      - key: ADMIN_TOKEN          # optional: leave empty to disable the admin API
+        sync: false
+      - key: LOG_LEVEL
+        value: INFO
+
+  # The background worker: runs the reviews. Holds the private key and the LLM key.
+  - type: worker
+    name: reviewer-worker
+    runtime: docker
+    plan: starter
+    dockerCommand: python -m app.workers.worker
+    maxShutdownDelaySeconds: 300   # let a running review finish when a deploy replaces it
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: {name: reviewer-db, property: connectionString}
+      - key: REDIS_URL
+        fromService: {type: keyvalue, name: reviewer-redis, property: connectionString}
+      - key: GITHUB_APP_ID
+        sync: false
+      - key: GITHUB_WEBHOOK_SECRET
+        sync: false
+      - key: GITHUB_PRIVATE_KEY      # the PEM text; paste it as-is (newlines or \n both work)
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: PROMPT_VERSION       # v2 is the default; switch only after `make eval` shows a better one
+        value: v2
+      - key: LOG_LEVEL
+        value: INFO
