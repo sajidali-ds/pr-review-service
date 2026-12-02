@@ -10,7 +10,6 @@ work runs on a queue with classified retries, every review records its tokens, c
 calls, prompts are versioned and measured by an evaluation harness, and the untrusted input
 (a diff written by a stranger) is treated as an attack surface.
 
-<!-- If you add a screenshot of a real review comment, put it here: docs/review-example.png -->
 
 ## Contents
 
@@ -310,36 +309,3 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push and PR:
    `TEST_REDIS_URL`).
 3. **Docker**: builds the image, checks it runs as non-root and contains the prompts and
    migrations, starts it against the service containers and waits for `/ready`.
-
-The suite runs without any API key: the model is faked, so tests are deterministic and free.
-
-## How I used AI tools
-
-> This section is deliberately yours to write. The placeholders below are prompts for what a
-> reader (or interviewer) wants to know; replace each with your real experience and delete
-> what does not apply. Specific beats general: name the tool, the task and what happened.
-
-**Tools I used**: `[FILL IN: e.g. ChatGPT, Copilot, Cursor; which parts of the work
-each was used for]`
-
-**What I delegated, and why**: `[FILL IN: e.g. scaffolding, boilerplate, test generation, SQL
-migrations, documentation. What made these safe to delegate?]`
-
-**What I did myself, and why**: `[FILL IN: e.g. the architecture, the failure classification,
-the evaluation labels, deciding which prompt version to ship]`
-
-**How I checked AI-written code**: `[FILL IN: e.g. reading every diff, running the tests,
-mutation checks, writing a test first, reviewing against the spec]`
-
-**A time AI was wrong or misleading, and what I did**: `[FILL IN: a concrete example: what it
-claimed, how I found out, what the fix was]`
-
-**A time it saved me real time, or changed my approach**: `[FILL IN]`
-
-**Where I would not use it, or would be careful**: `[FILL IN: e.g. security-sensitive code,
-prompts that I need to measure rather than trust]`
-
-**What I learned about working with AI tools**: `[FILL IN]`
-
-**Prompts or workflows worth sharing**: `[FILL IN: optional; a prompt that worked, a way of
-splitting work into phases, how I gave context]`
